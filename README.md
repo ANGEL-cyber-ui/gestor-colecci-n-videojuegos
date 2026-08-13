@@ -1,117 +1,87 @@
 # Gestor de Colección de Videojuegos
 
-Aplicación completa de CRUD con autenticación JWT para administrar una colección personal de videojuegos.
+Aplicación CRUD completa (Crear, Leer, Actualizar, Eliminar) para gestionar una colección personal de videojuegos, con autenticación de usuarios mediante JWT. Cada usuario solo puede ver y administrar su propia colección.
 
-## Estructura del proyecto
+## Tecnologías
 
+- **Backend:** Node.js, Express, MySQL (mysql2), JWT (jsonwebtoken), bcrypt, dotenv, cors
+- **Frontend:** React (Vite), React Router DOM
+
+## Requisitos previos
+
+- [Node.js](https://nodejs.org/) v18 o superior
+- MySQL (puede instalarse solo, o mediante [XAMPP](https://www.apachefriends.org/), que lo incluye junto con una interfaz de administración)
+- Git
+
+## Instalación
+
+### 1. Clonar el repositorio
 ```
-proyecto-crud-videojuegos/
-├── backend/
-│   ├── config/db.js
-│   ├── controllers/
-│   │   ├── authController.js
-│   │   └── videojuegosController.js
-│   ├── middleware/verificarToken.js
-│   ├── routes/
-│   │   ├── authRoutes.js
-│   │   └── videojuegosRoutes.js
-│   ├── sql/schema.sql
-│   ├── .env.example
-│   ├── .gitignore
-│   ├── package.json
-│   └── server.js
-└── frontend/
-    ├── index.html
-    ├── package.json
-    ├── vite.config.js
-    └── src/
-        ├── App.jsx
-        ├── main.jsx
-        ├── styles.css
-        ├── components/
-        │   ├── FormularioJuego.jsx
-        │   ├── JuegoCard.jsx
-        │   ├── ListaDeJuegos.jsx
-        │   ├── Login.jsx
-        │   ├── Registro.jsx
-        │   └── RutaProtegida.jsx
-        ├── context/AuthContext.jsx
-        ├── pages/Dashboard.jsx
-        └── services/api.js
+git clone <URL_DEL_REPOSITORIO>
+cd gestor-coleccion-videojuegos
 ```
 
-## Backend
-
-### Dependencias
-
-```bash
-cd backend
-npm install
+### 2. Configurar la base de datos
+Con MySQL corriendo, crea la base de datos y carga las tablas:
 ```
+mysql -u root -e "CREATE DATABASE videojuegos_db"
+mysql -u root videojuegos_db < backend/sql/schema.sql
+```
+*(En Windows con PowerShell, la segunda línea es: `Get-Content backend/sql/schema.sql | mysql -u root videojuegos_db`)*
 
-### Configuración
-
-Crea un archivo `.env` en la carpeta `backend/` copiando el contenido de `.env.example` y completando los valores:
-
-```env
+### 3. Configurar variables de entorno del backend
+Dentro de `backend/`, copia el archivo de ejemplo:
+```
+cp .env.example .env
+```
+Y completa `backend/.env` con tus datos:
+```
 DB_HOST=localhost
 DB_USER=root
-DB_PASSWORD=secret
+DB_PASSWORD=
 DB_NAME=videojuegos_db
 DB_PORT=3306
-JWT_SECRET=your_jwt_secret_here
+JWT_SECRET=<una cadena aleatoria y secreta>
 PORT=4000
 ```
-
-### Base de datos
-
-Ejecuta el script SQL para crear la base de datos y las tablas:
-
-```bash
-mysql -u root -p < backend/sql/schema.sql
+Para generar un `JWT_SECRET` seguro:
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Si usas otro cliente MySQL, asegúrate de ejecutar `backend/sql/schema.sql` con las credenciales correctas.
-
-### Iniciar backend
-
-```bash
+### 4. Instalar dependencias
+```
 cd backend
-npm run dev
-```
-
-El backend quedará disponible en `http://localhost:4000`.
-
-## Frontend
-
-### Dependencias
-
-```bash
-cd frontend
+npm install
+cd ../frontend
 npm install
 ```
 
-### Iniciar frontend
+## Cómo correr la aplicación
 
-```bash
-cd frontend
+**Backend** (desde `backend/`):
+```
 npm run dev
 ```
+Queda escuchando en `http://localhost:4000`.
 
-El frontend quedará disponible en `http://localhost:5173`.
+**Frontend** (desde `frontend/`, en otra terminal):
+```
+npm run dev
+```
+Normalmente se abre en `http://localhost:5173`.
 
-## Flujo de uso
+Con ambos corriendo, abre `http://localhost:5173` en el navegador.
 
-1. Regístrate con nombre, email y contraseña.
-2. Inicia sesión.
-3. En el dashboard, agrega, edita o elimina juegos.
-4. Cada usuario solo ve y modifica sus propios videojuegos.
+## Cómo probar la aplicación
 
-## Seguridad y buenas prácticas
+1. Regístrate con un correo y contraseña.
+2. Inicia sesión y agrega, edita o elimina algún juego — los cambios se reflejan de inmediato, sin recargar la página.
+3. **Para verificar el aislamiento por usuario (seguridad):** cierra sesión, regístrate con un segundo correo distinto, e inicia sesión. La colección debe aparecer vacía — un usuario nunca ve los juegos de otro.
 
-- La autenticación se maneja con JWT.
-- Las contraseñas se guardan con `bcrypt`.
-- Las rutas de videojuegos están protegidas con middleware que valida el token.
-- Todas las consultas SQL usan parámetros `?` para evitar inyección.
-- El `usuario_id` se obtiene desde el token verificado y nunca desde el cliente.
-- El archivo `.env` no se incluye en el repositorio gracias a `.gitignore`.
+## Estructura del proyecto
+```
+gestor-coleccion-videojuegos/
+├── backend/       # API REST (Node.js + Express + MySQL)
+└── frontend/      # Interfaz de usuario (React + Vite)
+```
